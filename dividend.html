@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>빽담화TV 배당금 계산기</title>
+<meta name="description" content="빽담화TV 배당금 계산기 · 목표 월 분배금과 투자금으로 필요한 분배율, 추가 투자금, 매달 모아야 할 금액과 해당 분배율대 커버드콜 ETF 유형을 확인합니다.">
+<meta property="og:title" content="빽담화TV 배당금 계산기">
+<meta property="og:description" content="월 얼마를 받고 싶은지 넣으면 필요한 분배율과 투자금, 매달 모을 금액까지 계산합니다.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: 상담 창구에서 고객과 같이 보는 계산 시트, 차분하고 숫자가 주인공
+   IDEA: 월급 명세서처럼 "매달 들어오는 돈"을 한 줄로 보여주는 분배금 설계표
+   PICTURE: 필요 분배율 큰 숫자 + 분배율별 필요 투자금 막대 (현재 투자금 기준선)
+   COLOUR/TYPE: 빽담화TV 사이트 공통 토큰(그린 잉크, 레드/블루 등락), Do Hyeon 제목 + IBM Plex Sans KR 본문
+   LAYOUT: 한 열 880px, 휴대폰 우선. 입력 → 필요 분배율 → 분배율 선택 → 추가 투자금 → 모으는 계획 → ETF 유형 → 상담 연결 */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --surface-2:#eef1ed; --line:#dde2dc; --line-2:#c9d0c8;
+  --ink:#18221d; --ink-2:#4b5751; --ink-3:#6f7a74;
+  --accent:#2f6b4f; --accent-soft:#e1ede6; --accent-ink:#ffffff;
+  --up:#d1293d; --up-soft:#fbe9eb; --down:#2459c9; --down-soft:#e7eefb;
+  --warn:#9a6414; --warn-soft:#fbf1df;
+  --yt:#e0242f; --yt-ink:#ffffff; --hero-bg:#18221d; --hero-ink:#f3f5f2;
+  --font-display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(24,34,29,.06);
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121614; --surface:#1a201d; --surface-2:#222a26; --line:#2c3531; --line-2:#3a4540;
+  --ink:#e6ece8; --ink-2:#aab5af; --ink-3:#8a958f;
+  --accent:#6fbf95; --accent-soft:#1f3329; --accent-ink:#0f1a14;
+  --up:#ff6b7a; --up-soft:#3a1f24; --down:#6f9bff; --down-soft:#1c2740;
+  --warn:#e3b05a; --warn-soft:#352a17;
+  --yt:#ff4a55; --yt-ink:#1a0a0b; --hero-bg:#1f2b25; --hero-ink:#e6ece8; --shadow:none; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a201d; --surface-2:#222a26; --line:#2c3531; --line-2:#3a4540;
+  --ink:#e6ece8; --ink-2:#aab5af; --ink-3:#8a958f;
+  --accent:#6fbf95; --accent-soft:#1f3329; --accent-ink:#0f1a14;
+  --up:#ff6b7a; --up-soft:#3a1f24; --down:#6f9bff; --down-soft:#1c2740;
+  --warn:#e3b05a; --warn-soft:#352a17;
+  --yt:#ff4a55; --yt-ink:#1a0a0b; --hero-bg:#1f2b25; --hero-ink:#e6ece8; --shadow:none; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:20px 40px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:520px){.wrap{padding-inline:14px;padding-block:14px 32px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit}
+
+.sitenav{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%}
+.sitenav a{text-decoration:none;font-weight:600;font-size:14px;color:var(--ink-2);padding:7px 14px;border-radius:9px;white-space:nowrap}
+.sitenav a[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sitenav a:not([aria-current]):hover{color:var(--accent)}
+@media (max-width:520px){.sitenav{width:100%}.sitenav a{flex:1;text-align:center;padding:7px 4px;font-size:13px}}
+
+header{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:600}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,6vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--ink-2);margin:0;max-width:62ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:520px){.card{padding:15px}}
+.card h2{margin:0;font-size:17px;font-weight:700;line-height:1.35;text-wrap:balance}
+.card h2 small{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:6px}
+.desc{margin:0;color:var(--ink-2);font-size:14px}
+
+/* inputs */
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:600px){.fields{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600;font-size:14px}
+.inbox{display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:52px}
+.inbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.inbox input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:700;color:var(--ink);background:transparent;border:0;outline:0;text-align:right;padding:8px 6px 8px 0;font-variant-numeric:tabular-nums}
+.inbox .u{font-size:15px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+.hint{font-size:13px;color:var(--ink-3)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:5px 11px;min-height:32px}
+.quick button:hover{border-color:var(--accent);color:var(--accent)}
+.quick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--ink-2);user-select:none}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle .tr{flex:none;width:42px;height:26px;border-radius:999px;background:var(--line-2);position:relative;transition:background .15s}
+.toggle .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle input:checked+.tr{background:var(--accent)}
+.toggle input:checked+.tr::after{transform:translateX(16px)}
+.toggle input:focus-visible+.tr{outline:2px solid var(--accent);outline-offset:2px}
+
+/* required rate hero */
+.hero{background:var(--hero-bg);color:var(--hero-ink);border-radius:16px;padding:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:600px){.hero{grid-template-columns:1fr;gap:12px;padding:18px}}
+.hero .k{font-size:14px;opacity:.8}
+.hero .big{font-family:var(--font-display);font-size:clamp(52px,13vw,76px);line-height:1;letter-spacing:-.01em}
+.hero .big small{font-family:var(--font-body);font-size:18px;font-weight:600;opacity:.8;margin-left:6px}
+.hero .formula{font-size:14px;opacity:.85;margin-top:6px}
+.hero ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hero li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px;font-size:14px}
+.hero li:last-child{border-bottom:0;padding-bottom:0}
+.hero li span{opacity:.8}
+.hero li b{white-space:nowrap}
+.hero .lvl{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);margin-top:8px}
+
+/* rate chips */
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.rate{font:inherit;cursor:pointer;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 12px;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.rate b{font-size:16px;font-variant-numeric:tabular-nums}
+.rate small{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.rate.lo small{color:var(--down)} .rate.hi small{color:var(--up)}
+.rate.req{border-color:var(--accent);border-width:2px}
+.rate.req small{color:var(--accent);font-weight:600}
+.rate[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rate[aria-pressed=true] small{color:inherit;opacity:.8}
+.custom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.custom label{font-size:14px;color:var(--ink-2)}
+.custom .inbox{min-height:42px;width:130px}
+.custom .inbox input{font-size:17px}
+.custom input[type=range]{flex:1 1 200px;accent-color:var(--accent);height:28px}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--surface-2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .l{font-size:13px;color:var(--ink-3)}
+.kpi .v{font-size:clamp(22px,5.4vw,26px);font-weight:700;line-height:1.2;white-space:nowrap}
+.kpi .s{font-size:12.5px;color:var(--ink-2)}
+.kpi.bad{background:var(--up-soft)} .kpi.bad .v{color:var(--up)}
+.kpi.ok{background:var(--accent-soft)} .kpi.ok .v{color:var(--accent)}
+.say{margin:0;font-size:15px;background:var(--surface-2);border-radius:10px;padding:12px 14px}
+.say b{white-space:nowrap}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:6px;position:relative}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;cursor:pointer;border:0;background:transparent;font:inherit;color:inherit;text-align:left;padding:3px 4px;border-radius:8px;min-height:36px}
+.bar:hover{background:var(--surface-2)}
+.bar .r{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.bar .tr{position:relative;height:28px;min-width:0}
+.bar .fill{position:absolute;left:0;top:4px;bottom:4px;border-radius:5px;background:var(--line-2)}
+.bar.over .fill{background:color-mix(in srgb,var(--up) 55%,transparent)}
+.bar.under .fill{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+.bar.sel{background:var(--surface-2)}
+.bar.sel .r{color:var(--accent)}
+.bar .lab{position:absolute;top:50%;transform:translateY(-50%);z-index:2;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;line-height:1.4}
+.bar.sel .lab{border-color:var(--accent)}
+.cur{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink-2);pointer-events:none;z-index:1}
+.cur span{position:absolute;top:-22px;left:0;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;background:var(--surface);padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* savings table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{font-size:12.5px;color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--line-2)}
+tbody th{text-align:left;font-weight:600;color:var(--ink-2)}
+tbody td{border-top:1px solid var(--line);cursor:pointer}
+tbody td:hover{background:var(--surface-2)}
+tbody td.sel{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:6px}
+@media (max-width:520px){th,td{padding:8px 5px;font-size:13px}}
+.example{background:var(--accent-soft);border-radius:12px;padding:14px;font-size:15px}
+.example b{white-space:nowrap}
+.example .row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--ink-2)}
+
+/* etf samples */
+.band-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.band-sum{grid-template-columns:1fr}}
+.etfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.etfs{grid-template-columns:1fr}}
+.etf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.etf .t{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.etf .t b{font-size:15px;line-height:1.35}
+.etf .tag{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.etf .st{font-size:13px;color:var(--ink-3);margin-top:-4px}
+.etf dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.etf dt{font-size:12px;color:var(--ink-3)}
+.etf dd{margin:0;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.etf .note{font-size:12px;color:var(--ink-3)}
+.etf .tax{font-size:12.5px;background:var(--accent-soft);border-radius:8px;padding:5px 9px;color:var(--ink)}
+.etf .tax b{color:var(--accent)}
+.up{color:var(--up)} .dn{color:var(--down)}
+.btn{font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.warnbox{background:var(--warn-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px}
+.warnbox b{color:var(--warn)}
+
+/* bottom cta */
+.cta{background:var(--hero-bg);color:var(--hero-ink);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.cta h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(24px,5vw,30px);line-height:1.15;text-wrap:balance}
+.cta p{margin:0;opacity:.85;font-size:15px}
+.cta .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.cta .links{grid-template-columns:1fr}}
+.cta a{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;text-decoration:none;min-height:60px}
+.cta a .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.cta a .tx{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.cta a b{font-size:16px}
+.cta a small{font-size:13px;opacity:.85}
+.cta a .go{margin-left:auto;font-size:18px;font-weight:700}
+.cta a.consult{background:var(--accent);color:var(--accent-ink)}
+.cta a.yt{background:var(--yt);color:var(--yt-ink)}
+.cta a:hover{filter:brightness(1.06)}
+footer{color:var(--ink-3);font-size:13px;line-height:1.7}
+footer p{margin:0 0 4px}
+@media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="sitenav" aria-label="도구">
+    <a href="index.html">분배금 스캐너</a>
+    <a href="retire.html">은퇴자금 계산기</a>
+    <a href="dividend.html" aria-current="page">배당금 계산기</a>
+  </nav>
+
+  <header>
+    <span class="eyebrow">빽담화TV · 월배당 설계</span>
+    <h1>배당금 계산기</h1>
+    <p class="sub">매달 받고 싶은 분배금과 투자할 금액을 넣으면 필요한 분배율이 나옵니다. 분배율을 낮추거나 높여 보면서 투자금이 얼마나 더 필요한지, 매달 얼마씩 모으면 되는지 확인해 보세요.</p>
+  </header>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">1. 목표와 투자금</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="target">매달 받고 싶은 분배금</label>
+        <div class="inbox"><input id="target" type="number" inputmode="numeric" min="0" step="10" value="100"><span class="u">만원 / 월</span></div>
+        <div class="quick" data-for="target"><button type="button" data-v="50">50만</button><button type="button" data-v="100">100만</button><button type="button" data-v="200">200만</button><button type="button" data-v="300">300만</button><button type="button" data-v="500">500만</button></div>
+      </div>
+      <div class="field">
+        <label for="invest">지금 투자할 수 있는 금액</label>
+        <div class="inbox"><input id="invest" type="number" inputmode="numeric" min="0" step="500" value="10000"><span class="u">만원</span></div>
+        <div class="hint num" id="investHint"></div>
+        <div class="quick" data-for="invest"><button type="button" data-v="5000">5천만</button><button type="button" data-v="10000">1억</button><button type="button" data-v="20000">2억</button><button type="button" data-v="30000">3억</button><button type="button" data-v="50000">5억</button></div>
+      </div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="afterTax"><span class="tr" aria-hidden="true"></span><span>목표 금액을 <b>세금 뗀 뒤 받는 금액</b>으로 계산 (분배금 과세 15.4%)</span></label>
+  </section>
+
+  <section class="hero" aria-labelledby="hk">
+    <div>
+      <div class="k" id="hk">목표를 채우려면 필요한 분배율</div>
+      <div class="big num" id="reqBig">–</div>
+      <div class="formula num" id="reqFormula"></div>
+      <span class="lvl" id="reqLvl"></span>
+    </div>
+    <ul id="reqList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">2. 분배율 골라 보기 <small>연 분배율 기준</small></h2>
+    <p class="desc">분배율이 높을수록 적은 돈으로 목표를 채우지만, 원금이 흔들릴 위험도 커집니다. 더 낮은 분배율을 골라 필요한 투자금이 얼마나 늘어나는지 비교해 보세요.</p>
+    <div class="rates" id="rates" role="group" aria-label="분배율 선택"></div>
+    <div class="custom">
+      <label for="rateIn">직접 입력</label>
+      <div class="inbox"><input id="rateIn" type="number" inputmode="decimal" min="1" max="40" step="0.5"><span class="u">%</span></div>
+      <input type="range" id="rateR" min="2" max="35" step="0.5" aria-label="분배율 슬라이더">
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <p class="say" id="say"></p>
+  </section>
+
+  <section class="card" aria-labelledby="t3">
+    <h2 id="t3">3. 분배율별 필요 투자금</h2>
+    <p class="desc">같은 목표를 채우는 데 분배율마다 필요한 투자금입니다. 점선이 지금 투자금이고, 막대를 누르면 그 분배율로 계산합니다.</p>
+    <div class="legend"><span><i style="background:color-mix(in srgb,var(--up) 55%,transparent)"></i>투자금이 더 필요</span><span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>지금 투자금으로 충분</span></div>
+    <div class="bars" id="bars" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t4" id="saveCard">
+    <h2 id="t4">4. 부족한 투자금, 매달 얼마씩 모으면 될까</h2>
+    <p class="desc" id="saveDesc"></p>
+    <div class="scroll"><table id="saveTbl" aria-describedby="saveDesc"></table></div>
+    <div class="example" id="example"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t5">
+    <h2 id="t5">5. 이 분배율을 주는 커버드콜 ETF 유형 <small id="dataAsOf"></small></h2>
+    <p class="desc" id="bandDesc"></p>
+    <div class="band-sum" id="bandSum"></div>
+    <div class="etfs" id="etfs"></div>
+    <button type="button" class="btn" id="moreBtn" hidden></button>
+    <div class="warnbox" id="bandWarn"></div>
+    <p class="desc" style="font-size:13px">자료: 국내 상장 커버드콜 ETF 월별 분배 내역을 빽담화TV가 매달 정리. 운용사와 종목명은 공개하지 않고 기초자산과 옵션 전략 유형만 보여드립니다. 분배율은 최근 12개월 실제 분배금 합계를 기준월 종가로 나눈 값이며, 상장 12개월이 안 된 종목은 받은 달을 연으로 환산했습니다.</p>
+  </section>
+
+  <footer>
+    <p>계산 기준: 필요 분배율 = 목표 월 분배금 × 12 ÷ 투자금. 세후 계산을 켜면 목표 금액을 0.846(분배금 과세 15.4% 반영)으로 나눠 세전 금액으로 바꿉니다. 매달 모을 금액은 부족한 투자금을 월 복리로 모은다고 가정하며, 지금 투자금은 그대로 두는 조건입니다.</p>
+    <p>국내 커버드콜 유형 카드의 <b>과세 비율</b>은 최근 12개월 분배금 중 과세표준액이 차지한 비율입니다. 분배금 중 과세표준액에만 15.4%가 붙기 때문에 실제 세금은 위 세후 계산(분배금 전체 15.4%)보다 적을 수 있습니다.</p>
+    <p>연간 이자·배당·분배금 합계가 2,000만원을 넘으면 금융소득종합과세 대상이 될 수 있고, ISA·연금계좌에서 투자하면 과세 방식이 달라집니다.</p>
+    <p>이 계산기는 참고용 시뮬레이션이며 특정 상품의 매수 권유가 아닙니다. 커버드콜 ETF의 분배금은 매달 달라질 수 있고 보장되지 않으며, 기초자산 하락 시 원금 손실이 발생할 수 있습니다. 과거 분배 실적이 미래 수익을 보장하지 않습니다.</p>
+  </footer>
+
+  <section class="cta" aria-labelledby="ctaT">
+    <h2 id="ctaT">내 상황에 맞는 월배당 포트폴리오가 궁금하다면</h2>
+    <p>어떤 유형을 어떤 비중으로 섞을지, 세금을 줄이는 계좌는 무엇인지, 원금을 지키면서 분배금을 받는 방법까지 1:1로 같이 설계해 드립니다.</p>
+    <div class="links">
+      <a class="consult" href="https://naver.me/xuFEfWVo" target="_blank" rel="noopener">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span class="tx"><b>빽담화TV 재무상담 신청하기</b><small>1:1 월배당·노후 포트폴리오 점검</small></span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="yt" href="https://www.youtube.com/@baektv" target="_blank" rel="noopener">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="tx"><b>빽담화TV 보러가기</b><small>월배당·커버드콜 ETF 분석 영상</small></span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+/* ---------- 월간 데이터: 빽담화TV가 매달 정리한 커버드콜 ETF 분배 자료 (종목명 없이 유형만) ----------
+   갱신 방법: 새 월 데이터로 아래 SNAP 한 줄만 교체 (유형 분류 규칙은 classifyETF) */
+const SNAP = [{"L":"국내 코스피200","S":"위클리 목표분배형 커버드콜","R":"국내","s":{"2025-10":[1.4,172,13755],"2025-11":[1.41,196,12980],"2025-12":[1.46,196,13740],"2026-01":[1.41,213,16745],"2026-02":[1.43,244,19790],"2026-03":[1.43,252,15755],"2026-04":[1.43,262,20510],"2026-05":[1.42,348,26545],"2026-06":[1.44,350,26710],"2026-07":[1.53,323,20300],"2026-08":[1.36,270,20390],"2026-09":[1.47,300,20415],"2026-10":[1.6,281,16765]},"T":6.7},{"L":"미국 배당주","S":"월간 액티브 커버드콜","R":"해외","s":{"2025-10":[0.77,93,12535],"2025-11":[0.74,96,12880],"2025-12":[0.76,98,12655],"2026-01":[0.75,98,12660],"2026-02":[0.75,99,12770],"2026-03":[0.77,99,12765],"2026-04":[0.77,99,12830],"2026-05":[0.76,100,13395],"2026-06":[0.76,101,13600],"2026-07":[0.77,103,12825],"2026-08":[0.78,102,12600],"2026-09":[0.79,96,12190],"2026-10":[0.77,94,12080]}},{"L":"미국 기술·성장주","S":"데일리 행사가 조정형 커버드콜","R":"해외","s":{"2025-10":[1.65,165,10370],"2025-11":[1.61,170,10220],"2025-12":[1.63,167,10030],"2026-01":[1.68,172,9905],"2026-02":[1.66,167,9545],"2026-03":[1.66,161,9570],"2026-04":[1.69,164,10010],"2026-05":[1.66,169,10980],"2026-06":[1.65,182,10870],"2026-07":[1.71,185,9325],"2026-08":[1.77,166,8915],"2026-09":[1.67,152,8770],"2026-10":[1.71,146,8280]}},{"L":"국내 고배당·가치주","S":"위클리 목표분배형 커버드콜","R":"국내","s":{"2025-10":[1.27,158,11935],"2025-11":[1.27,154,12305],"2025-12":[1.23,154,11875],"2026-01":[1.26,152,12345],"2026-02":[1.25,155,13745],"2026-03":[1.29,189,12400],"2026-04":[1.24,162,13050],"2026-05":[1.24,165,11380],"2026-06":[1.3,155,11125],"2026-07":[1.3,140,11500],"2026-08":[1.35,154,11835],"2026-09":[1.22,144,11375],"2026-10":[1.24,146,10510]},"T":20},{"L":"국내 코스피200","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-08":[2.17,153,8725],"2026-09":[1.97,167,8270],"2026-10":[2.11,175,6715]},"T":0},{"L":"미국 장기국채","S":"월간 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1,87,8630],"2025-11":[0.97,83,8570],"2025-12":[0.98,83,8345],"2026-01":[0.99,83,8220],"2026-02":[0.99,83,8375],"2026-03":[1,82,8025],"2026-04":[0.99,80,7885],"2026-05":[1,79,7795],"2026-06":[1,78,7890],"2026-07":[1.01,78,7460],"2026-08":[0.99,74,7470],"2026-09":[1.02,74,7080],"2026-10":[1.01,71,7305]}},{"L":"미국 기술·성장주","S":"월간 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.23,153,13160],"2025-11":[1.2,159,13000],"2025-12":[1.25,162,12620],"2026-01":[1.26,163,12450],"2026-02":[1.26,159,11665],"2026-03":[1.26,149,11180],"2026-04":[1.29,148,12925],"2026-05":[1.21,160,13690],"2026-06":[1.24,169,12780],"2026-07":[1.26,158,11640],"2026-08":[1.02,117,11505],"2026-09":[1.24,143,11690],"2026-10":[1.28,150,10490]}},{"L":"미국 기술·성장주","S":"월간 액티브 커버드콜","R":"해외","s":{"2026-01":[null,null,9590],"2026-02":[1,97,9250],"2026-03":[1.01,94,9090],"2026-04":[1.01,93,9915],"2026-05":[0.98,99,10845],"2026-06":[0.99,107,10705],"2026-07":[1.01,106,9630],"2026-08":[1.02,99,9400],"2026-09":[1,95,9405],"2026-10":[1.02,97,8890]}},{"L":"미국 개별 성장주 + 채권 혼합","S":"월간 액티브 커버드콜","R":"해외","s":{"2025-10":[1.24,116,9100],"2025-11":[1.25,114,9035],"2025-12":[1.25,116,9110],"2026-01":[1.26,112,8815],"2026-02":[1.24,108,8590],"2026-03":[1.26,108,8430],"2026-04":[1.26,107,8360],"2026-05":[1.24,109,8680],"2026-06":[1.25,105,8520],"2026-07":[1.01,79,7770],"2026-08":[1.25,99,7775],"2026-09":[1.25,99,7765],"2026-10":[1.25,99,7740]}},{"L":"미국 S&P500","S":"데일리 행사가 조정형 커버드콜","R":"해외","s":{"2025-10":[1.24,119,9860],"2025-11":[1.19,120,9985],"2025-12":[1.22,122,9805],"2026-01":[1.26,125,9675],"2026-02":[1.26,123,9490],"2026-03":[1.24,119,9530],"2026-04":[1.26,121,9850],"2026-05":[1.24,124,10525],"2026-06":[1.24,131,10495],"2026-07":[1.27,132,9630],"2026-08":[1.28,126,9330],"2026-09":[1.25,119,9350],"2026-10":[1.3,112,8830]}},{"L":"국내 반도체","S":"위클리 목표분배형 커버드콜","R":"국내","s":{"2026-06":[0.72,83,11900],"2026-07":[0.69,82,8065],"2026-08":[0.94,66,8665],"2026-09":[0.74,66,9070],"2026-10":[0.73,68,7310]},"T":0},{"L":"미국 배당주","S":"월간 목표분배형 커버드콜","R":"해외","s":{"2025-10":[0.98,90,8950],"2025-11":[1,92,9450],"2025-12":[0.97,93,9320],"2026-01":[1.02,96,9725],"2026-02":[1,98,10430],"2026-03":[1,106,11005],"2026-04":[0.99,108,10590],"2026-05":[1.02,107,10850],"2026-06":[1.01,110,11040],"2026-07":[0.99,109,10550],"2026-08":[1.22,133,10315],"2026-09":[0.99,104,9680],"2026-10":[1.01,99,10250]}},{"L":"미국 S&P500","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[0.14,15,10885],"2025-11":[0.06,7,11130],"2025-12":[0.1,11,11010],"2026-01":[0.1,11,10950],"2026-02":[0.08,9,10755],"2026-03":[0.09,10,11060],"2026-04":[1.25,138,11340],"2026-05":[0.06,7,12290],"2026-06":[0.08,10,12310],"2026-07":[0.1,12,11475],"2026-08":[0.08,9,11355],"2026-09":[0.09,10,11175],"2026-10":[0.09,10,10965]}},{"L":"국내 고배당·가치주","S":"월간 액티브 커버드콜","R":"국내","s":{"2025-10":[2.08,249,13550],"2025-11":[2.02,273,12680],"2025-12":[1.99,255,13535],"2026-01":[2.03,270,16510],"2026-02":[1.97,320,19010],"2026-03":[2.02,375,15415],"2026-04":[2.09,350,20325],"2026-05":[2.02,415,26180],"2026-06":[2,510,26750],"2026-07":[2.17,580,20190],"2026-08":[2.2,375,20065],"2026-09":[2.01,413,20080],"2026-10":[2.1,425,16300]},"T":3},{"L":"국내 코스피200","S":"월간 기본형 커버드콜","R":"국내","s":{"2025-10":[0.71,64,9350],"2025-11":[0.75,70,9050],"2025-12":[0.68,62,9650],"2026-01":[0.7,67,9895],"2026-02":[0.71,70,10235],"2026-03":[0.7,71,9830],"2026-04":[0.71,73,11445],"2026-05":[0.7,80,11840],"2026-06":[0.7,82,12355],"2026-07":[0.71,87,11510],"2026-08":[0.75,78,12520],"2026-09":[0.7,88,13110],"2026-10":[0.72,94,11480]},"T":10},{"L":"국내 코스피200","S":"월간 행사가 조정형 커버드콜","R":"국내","s":{"2025-10":[0.41,63,16685],"2025-11":[0.4,67,15980],"2025-12":[0.39,63,17365],"2026-01":[0.4,68,18605],"2026-02":[0.4,75,19805],"2026-03":[0.4,78,18105],"2026-04":[0.4,78,22530],"2026-05":[0.4,90,23835],"2026-06":[0.4,92,24480],"2026-07":[0.41,100,22410],"2026-08":[0.43,83,23570],"2026-09":[0.4,94,24890],"2026-10":[0.41,102,21250]},"T":87.7},{"L":"국내 코스피200","S":"위클리 목표분배형 커버드콜","R":"국내","s":{"2025-10":[0.59,62,12080],"2025-11":[0.58,71,11490],"2025-12":[0.6,72,12440],"2026-01":[0.58,80,15590],"2026-02":[0.58,92,18805],"2026-03":[0.58,97,14960],"2026-04":[0.59,103,19935],"2026-05":[0.57,137,26430],"2026-06":[0.58,141,27000],"2026-07":[0.64,137,20460],"2026-08":[0.56,112,20925],"2026-09":[0.6,126,21015],"2026-10":[0.63,114,17405]},"T":18.1},{"L":"국내 고배당·가치주","S":"위클리 기본형 커버드콜","R":"국내","s":{"2025-10":[null,null,9765],"2025-11":[1,98,10285],"2025-12":[0.95,98,10180],"2026-01":[0.98,100,11160],"2026-02":[0.94,103,12985],"2026-03":[0.87,114,11200],"2026-04":[0.96,112,12135],"2026-05":[0.93,114,11815],"2026-06":[0.96,113,10645],"2026-07":[1.01,104,10890],"2026-08":[1,105,11075],"2026-09":[0.99,109,10720],"2026-10":[1.01,110,10010]},"T":32.1},{"L":"미국 장기국채","S":"월간 액티브 커버드콜","R":"해외","s":{"2025-10":[1.01,80,7985],"2025-11":[1.01,82,7905],"2025-12":[1.01,80,7665],"2026-01":[1.01,77,7500],"2026-02":[1.02,77,7705],"2026-03":[1,77,7375],"2026-04":[1.03,75,7230],"2026-05":[1.02,74,7195],"2026-06":[1.01,72,7290],"2026-07":[1,73,6865],"2026-08":[1.01,70,6810],"2026-09":[1.01,69,6445],"2026-10":[1.02,66,6605]}},{"L":"미국 기술·성장주","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[1.01,103,10665],"2025-11":[1.01,109,10980],"2025-12":[1.01,111,10940],"2026-01":[1.02,112,10940],"2026-02":[1.02,112,10740],"2026-03":[1.02,110,11010],"2026-04":[1.02,113,11350],"2026-05":[1.01,114,11595],"2026-06":[1.01,117,12030],"2026-07":[1.02,120,10835],"2026-08":[1.03,111,10680],"2026-09":[1.01,108,10705],"2026-10":[1.01,108,10290]}},{"L":"미국 기술·성장주","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.26,130,10935],"2025-11":[1.25,138,10850],"2025-12":[1.26,135,10570],"2026-01":[1.27,136,10480],"2026-02":[1.27,134,10090],"2026-03":[1.26,127,9860],"2026-04":[1.27,128,10935],"2026-05":[1.26,138,12205],"2026-06":[1.26,153,12245],"2026-07":[1.28,151,10620],"2026-08":[1.3,136,10390],"2026-09":[1.26,132,10415],"2026-10":[1.28,134,9665]}},{"L":"미국 배당주","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1,87,8710],"2025-11":[0.99,89,9115],"2025-12":[0.99,91,9025],"2026-01":[1.01,95,9400],"2026-02":[1.01,102,9990],"2026-03":[1.01,101,10370],"2026-04":[1.01,101,10145],"2026-05":[1,102,10580],"2026-06":[1.01,106,10640],"2026-07":[1,104,10175],"2026-08":[1.01,103,10045],"2026-09":[1.01,96,9335],"2026-10":[0.99,92,9945]}},{"L":"미국 기술·성장주","S":"월간 목표분배형 커버드콜","R":"해외","s":{"2025-10":[0.82,126,16330],"2025-11":[0.83,137,16395],"2025-12":[0.83,136,15880],"2026-01":[0.84,134,15405],"2026-02":[0.85,129,14725],"2026-03":[0.84,126,14420],"2026-04":[0.83,126,16175],"2026-05":[0.84,138,16905],"2026-06":[0.84,133,15775],"2026-07":[0.83,132,14890],"2026-08":[0.85,130,14895],"2026-09":[0.84,121,14890],"2026-10":[0.84,125,14045]}},{"L":"미국 기술·성장주","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.27,150,12580],"2025-11":[1.26,158,12470],"2025-12":[1.27,157,12030],"2026-01":[1.26,154,11800],"2026-02":[1.27,148,11295],"2026-03":[1.26,143,10760],"2026-04":[1.25,143,12365],"2026-05":[1.26,162,13210],"2026-06":[1.29,158,12225],"2026-07":[1.27,155,11455],"2026-08":[1.27,150,11360],"2026-09":[1.26,138,11280],"2026-10":[1.26,142,10325]}},{"L":"미국 S&P500","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[0.84,100,11780],"2025-11":[0.83,99,12000],"2025-12":[0.84,99,11775],"2026-01":[0.85,100,11675],"2026-02":[0.84,97,11545],"2026-03":[0.85,97,11365],"2026-04":[0.83,101,12050],"2026-05":[0.84,108,12980],"2026-06":[0.85,108,13010],"2026-07":[0.85,102,11980],"2026-08":[0.85,100,11710],"2026-09":[1.01,114,11455],"2026-10":[1.01,115,11145]}},{"L":"미국 개별 성장주 + 채권 혼합","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[1.01,99,10395],"2025-11":[0.99,105,10240],"2025-12":[1.02,104,9830],"2026-01":[1.01,101,9695],"2026-02":[1.01,99,9825],"2026-03":[1.01,100,9830],"2026-04":[1.02,100,10310],"2026-05":[1,102,10180],"2026-06":[1.02,103,10315],"2026-07":[1.02,104,9165],"2026-08":[1.01,95,8970],"2026-09":[1,91,8600],"2026-10":[1.01,88,8420]}},{"L":"국내 반도체","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-05":[1.22,170,15340],"2026-06":[1.49,215,16580],"2026-07":[1.75,205,10845],"2026-08":[1.43,151,11020],"2026-09":[1.57,177,11825],"2026-10":[1.65,165,9230]},"T":3.7},{"L":"국내 코스피200","S":"위클리 기본형 커버드콜","R":"국내","s":{"2025-10":[1.49,143,11045],"2025-11":[1.47,160,10445],"2025-12":[1.52,160,10840],"2026-01":[1.49,160,12430],"2026-02":[1.46,180,13640],"2026-03":[1.47,200,11215],"2026-04":[1.76,210,13790],"2026-05":[1.72,237,15940],"2026-06":[1.69,265,15535],"2026-07":[1.8,280,11900],"2026-08":[2.12,235,12560],"2026-09":[1.88,240,12490],"2026-10":[1.92,240,10320]},"T":4.2},{"L":"국내 코스닥","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-08":[null,null,10565],"2026-09":[2.04,219,11460],"2026-10":[2.1,235,8910]}},{"L":"국내 고배당·가치주","S":"위클리 고정분배형 커버드콜","R":"국내","s":{"2025-10":[0.94,105,12590],"2025-11":[1.65,210,11880],"2025-12":[1.02,125,12835],"2026-01":[1.35,190,15865],"2026-02":[1.96,310,17925],"2026-03":[2.38,400,14550],"2026-04":[2.06,340,18205],"2026-05":[1.8,390,22560],"2026-06":[2.02,420,21755],"2026-07":[3.22,590,18040],"2026-08":[3.21,580,17800],"2026-09":[3.08,540,17150],"2026-10":[3.11,465,13975]},"T":4},{"L":"국내 고배당·가치주","S":"월간 행사가 조정형 커버드콜","R":"국내","s":{"2025-10":[0.72,65,8420],"2025-11":[0.73,62,8800],"2025-12":[0.74,65,8800],"2026-01":[0.88,79,8190],"2026-02":[0.92,75,7970],"2026-03":[0.72,60,8315],"2026-04":[0.71,60,8245],"2026-05":[0.83,69,6140],"2026-06":[0.8,50,5865],"2026-07":[0.84,47,6830],"2026-08":[1.45,100,7460],"2026-09":[0.82,60,7265],"2026-10":[0.78,58,7000]},"T":36.1},{"L":"미국 개별 성장주 + 채권 혼합","S":"월간 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.45,140,9960],"2025-11":[1.28,132,10125],"2025-12":[1.09,109,9850],"2026-01":[1.1,110,9405],"2026-02":[1.32,125,9375],"2026-03":[1.27,120,9410],"2026-04":[1.13,106,9025],"2026-05":[1.23,112,9495],"2026-06":[1.28,120,9640],"2026-07":[1.29,121,7875],"2026-08":[1.26,102,7735],"2026-09":[1.31,103,7345],"2026-10":[1.1,84,7645]}},{"L":"미국 배당주","S":"데일리 고정분배형 커버드콜","R":"해외","s":{"2025-10":[1.48,130,8550],"2025-11":[1.36,120,8790],"2025-12":[1.31,115,8710],"2026-01":[1.12,99,8890],"2026-02":[1.11,103,9200],"2026-03":[1.51,142,9545],"2026-04":[1.24,114,9425],"2026-05":[1.68,157,9660],"2026-06":[1.24,120,9765],"2026-07":[1.57,149,9385],"2026-08":[1.28,120,9125],"2026-09":[1.01,88,8470],"2026-10":[1.25,106,8980]}},{"L":"미국 기술·성장주","S":"데일리 고정분배형 커버드콜","R":"해외","s":{"2025-10":[1.43,185,14445],"2025-11":[1.76,258,13240],"2025-12":[1.75,227,12980],"2026-01":[1.42,186,13070],"2026-02":[1.27,168,12285],"2026-03":[1.23,152,11930],"2026-04":[1.59,199,14710],"2026-05":[2.45,374,16950],"2026-06":[1.91,323,16385],"2026-07":[2.4,377,13795],"2026-08":[1.65,218,13835],"2026-09":[1.66,235,14250],"2026-10":[1.32,188,12165]}},{"L":"미국 S&P500","S":"데일리 고정분배형 커버드콜","R":"해외","s":{"2025-12":[0.1,10,null],"2026-01":[1.06,103,9725],"2026-02":[0.96,92,9555],"2026-03":[1.26,119,9425],"2026-04":[1.23,118,9980],"2026-05":[1.59,163,10570],"2026-06":[1.06,109,10575],"2026-07":[1.4,144,9680],"2026-08":[1.2,118,9455],"2026-09":[0.81,74,9225],"2026-10":[0.99,91,9005]}},{"L":"미국 기술·성장주","S":"데일리 고정분배형 커버드콜","R":"해외","s":{"2025-10":[1.4,150,11360],"2025-11":[1.75,201,11180],"2025-12":[1.74,193,10895],"2026-01":[1.42,158,10750],"2026-02":[1.26,137,10265],"2026-03":[1.23,126,9925],"2026-04":[1.58,160,10960],"2026-05":[2.5,276,12235],"2026-06":[1.95,240,11805],"2026-07":[2.37,271,10590],"2026-08":[1.53,161,10450],"2026-09":[1.68,177,10330],"2026-10":[1.28,133,9655]}},{"L":"미국 장기국채","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[1.1,100,9305],"2025-11":[0.9,86,9515],"2025-12":[0.84,80,9100],"2026-01":[0.88,80,8915],"2026-02":[0.9,80,9205],"2026-03":[0.79,72,9415],"2026-04":[0.76,70,8950],"2026-05":[0.76,68,9060],"2026-06":[0.74,67,9525],"2026-07":[0.69,65,8265],"2026-08":[0.75,64,7860],"2026-09":[0.68,54,7340],"2026-10":[null,null,7335]}},{"L":"중국 기술주","S":"위클리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[null,null,10750],"2025-11":[0.93,103,10350],"2025-12":[0.83,87,10100],"2026-01":[1.07,108,9955],"2026-02":[1.01,101,8855],"2026-03":[0.96,87,9190],"2026-04":[0.94,89,9065],"2026-05":[0.97,87,8960],"2026-06":[0.94,84,8240],"2026-07":[1.06,83,8410],"2026-08":[0.98,83,7615],"2026-09":[0.98,76,6690],"2026-10":[1.03,70,6080]}},{"L":"미국 반도체","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.23,141,12510],"2025-11":[1.26,157,12115],"2025-12":[1.26,163,12360],"2026-01":[1.26,168,14145],"2026-02":[1.26,176,14030],"2026-03":[1.21,167,13220],"2026-04":[1.24,187,17125],"2026-05":[1.28,243,20550],"2026-06":[3.14,612,21270],"2026-07":[3.15,569,15840],"2026-08":[3.02,466,14140],"2026-09":[3.13,433,14775],"2026-10":[1.18,435,12455]}},{"L":"국내 고배당·가치주","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-07":[1.78,168,9035],"2026-08":[2,175,9230],"2026-09":[1.82,168,8920],"2026-10":[1.72,157,7810]},"T":3.7},{"L":"미국 기술·성장주","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.23,150,13035],"2025-11":[1.26,164,13125],"2025-12":[1.25,166,12720],"2026-01":[1.26,163,12635],"2026-02":[1.27,154,11820],"2026-03":[1.26,151,11515],"2026-04":[1.25,150,12955],"2026-05":[1.27,168,13715],"2026-06":[3.12,389,12015],"2026-07":[3.08,359,10845],"2026-08":[3.04,335,10375],"2026-09":[3.07,301,9840],"2026-10":[3.08,301,9205]}},{"L":"미국 배당주","S":"월간 액티브 커버드콜","R":"해외","s":{"2025-10":[0.6,65,11190],"2025-11":[0.6,68,11440],"2025-12":[0.6,68,11330],"2026-01":[0.61,69,11360],"2026-02":[0.61,69,11345],"2026-03":[0.6,69,11305],"2026-04":[0.61,69,11710],"2026-05":[0.6,71,12240],"2026-06":[0.6,73,12375],"2026-07":[0.61,74,11375],"2026-08":[0.62,70,11175],"2026-09":[0.6,68,11005],"2026-10":[0.61,67,10765]}},{"L":"미국 S&P500","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.25,131,10795],"2025-11":[1.26,138,10900],"2025-12":[1.26,137,10765],"2026-01":[1.27,139,10640],"2026-02":[1.26,134,10420],"2026-03":[1.28,134,10555],"2026-04":[1.26,133,10905],"2026-05":[1.27,142,11585],"2026-06":[2.05,230,11435],"2026-07":[2.03,224,10330],"2026-08":[2.03,209,9895],"2026-09":[2.03,192,9520],"2026-10":[2.02,191,9230]}},{"L":"미국 S&P500","S":"데일리 목표분배형 커버드콜","R":"해외","s":{"2025-10":[1.01,107,10975],"2025-11":[1.01,112,11100],"2025-12":[1.01,111,10920],"2026-01":[1.02,112,10865],"2026-02":[1.02,111,10680],"2026-03":[1.01,108,10435],"2026-04":[1.02,107,11130],"2026-05":[1.01,113,11960],"2026-06":[1.02,121,12000],"2026-07":[1.03,120,10880],"2026-08":[1.02,112,10745],"2026-09":[1.01,109,10535],"2026-10":[1.01,108,10290]}},{"L":"금","S":"월간 액티브 커버드콜","R":"해외","s":{"2025-10":[0.33,40,12855],"2025-11":[0.34,43,13800],"2025-12":[0.34,46,14010],"2026-01":[0.34,49,16335],"2026-02":[0.33,55,16480],"2026-03":[0.34,56,15390],"2026-04":[0.34,51,14855],"2026-05":[0.34,51,14890],"2026-06":[0.34,50,13635],"2026-07":[0.34,46,12790],"2026-08":[0.34,44,13170],"2026-09":[0.33,46,12275],"2026-10":[0.35,43,11525]}},{"L":"미국 장기국채","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[0.93,85,9410],"2025-11":[0.84,80,9615],"2025-12":[1.36,130,9170],"2026-01":[1.25,115,8985],"2026-02":[0.84,75,9290],"2026-03":[0.82,75,9485],"2026-04":[0.83,77,9050],"2026-05":[1.05,95,9015],"2026-06":[0.83,75,9505],"2026-07":[0.9,85,8345],"2026-08":[0.76,65,7955],"2026-09":[0.74,60,7485],"2026-10":[0.79,60,7525]}},{"L":"미국 개별 성장주 + 채권 혼합","S":"월간 행사가 조정형 커버드콜","R":"해외","s":{"2025-10":[2.05,162,10255],"2025-11":[2.03,175,9835],"2025-12":[2.02,177,9955],"2026-01":[2.1,190,9120],"2026-02":[2.12,185,8810],"2026-03":[2.04,194,8850],"2026-04":[2.04,206,8545],"2026-05":[2.01,200,8610],"2026-06":[2.04,210,7975],"2026-07":[2.06,210,7780],"2026-08":[2.07,210,8075],"2026-09":[2.27,240,7850],"2026-10":[2.19,230,7765]}},{"L":"미국 개별 성장주 + 채권 혼합","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[1.28,150,12080],"2025-11":[2.06,250,11555],"2025-12":[2.14,250,11320],"2026-01":[2.16,250,10265],"2026-02":[2.11,225,10075],"2026-03":[2.07,205,10360],"2026-04":[2.01,210,9830],"2026-05":[1.75,175,10045],"2026-06":[1.53,150,9690],"2026-07":[1.55,147,8790],"2026-08":[1.57,141,9550],"2026-09":[1.5,143,9005],"2026-10":[1.52,140,9080]}},{"L":"국내 코스피200","S":"위클리 목표분배형 커버드콜","R":"국내","s":{"2026-04":[null,null,11655],"2026-05":[2.11,250,15135],"2026-06":[1.47,217,15240],"2026-07":[1.45,223,11575],"2026-08":[1.51,150,11635],"2026-09":[1.41,168,11700],"2026-10":[1.45,170,9625]},"T":3},{"L":"국내 고배당·가치주","S":"위클리 기본형 커버드콜","R":"국내","s":{"2025-10":[1.53,148,8860],"2025-11":[1.53,136,9130],"2025-12":[1.51,138,8875],"2026-01":[1.48,135,8975],"2026-02":[1.54,136,9555],"2026-03":[1.56,156,8430],"2026-04":[1.53,135,8510],"2026-05":[1.52,130,7010],"2026-06":[1.59,113,6040],"2026-07":[1.55,90,6210],"2026-08":[1.58,103,6570],"2026-09":[1.51,98,6180],"2026-10":[1.49,94,5655]},"T":21.8},{"L":"미국 개별 성장주 + 채권 혼합","S":"위클리 기본형 커버드콜","R":"해외","s":{"2025-12":[0.25,25,null],"2026-01":[2.16,212,9660],"2026-02":[2.1,200,9440],"2026-03":[2.1,195,9120],"2026-04":[2.03,180,8895],"2026-05":[2.07,187,9110],"2026-06":[2.05,178,8910],"2026-07":[2.04,177,8060],"2026-08":[2,161,7945],"2026-09":[2.04,160,7915],"2026-10":[2.27,179,7985]}},{"L":"국내 고배당·가치주","S":"위클리 고정분배형 커버드콜","R":"국내","s":{"2025-10":[1.24,140,11445],"2025-11":[1.23,150,11815],"2025-12":[1.27,150,11825],"2026-01":[1.25,145,12800],"2026-02":[1.24,173,14310],"2026-03":[1.22,159,12540],"2026-04":[1.25,163,13155],"2026-05":[1.29,159,11710],"2026-06":[1.24,139,10260],"2026-07":[1.27,138,10515],"2026-08":[1.28,136,10820],"2026-09":[1.26,135,10345],"2026-10":[1.27,127,9355]},"T":26.2},{"L":"미국 배당주","S":"데일리 기본형 커버드콜","R":"해외","s":{"2025-10":[1.16,110,9640],"2025-11":[1.12,110,9880],"2025-12":[1.16,115,9655],"2026-01":[1,100,9550],"2026-02":[1.03,100,9515],"2026-03":[1.05,100,9395],"2026-04":[1.1,105,9585],"2026-05":[1.1,106,9930],"2026-06":[1.12,111,10435],"2026-07":[1.15,115,9600],"2026-08":[1.22,118,9145],"2026-09":[1.21,104,8640],"2026-10":[1.1,95,8770]}},{"L":"중국 기술주","S":"위클리 목표분배형 커버드콜","R":"해외","s":{"2025-12":[null,null,9255],"2026-01":[1.27,117,9410],"2026-02":[1.27,121,8345],"2026-03":[1.27,108,8035],"2026-04":[1.28,105,8130],"2026-05":[1.31,105,8225],"2026-06":[1.27,104,7740],"2026-07":[1.37,100,7405],"2026-08":[1.27,95,6805],"2026-09":[1.27,88,6210],"2026-10":[1.27,81,5425]}},{"L":"국내 코스피200","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-07":[null,null,7350],"2026-08":[2.24,139,7260],"2026-09":[1.98,147,7200],"2026-10":[2.09,152,5845]},"T":0},{"L":"국내 코스피200 + 채권 혼합","S":"위클리 기본형 커버드콜","R":"국내","s":{"2026-07":[0.72,75,8980],"2026-08":[0.78,65,8910],"2026-09":[0.7,63,8945],"2026-10":[0.72,64,8175]},"T":0},{"L":"국내 코스닥","S":"월간 액티브 커버드콜","R":"국내","s":{"2026-07":[null,null,7830],"2026-08":[2.38,175,8915],"2026-09":[2.49,225,8645],"2026-10":[2.51,215,6750]},"T":0},{"L":"해외 개별 성장주 + 채권 혼합","S":"월간 기본형 커버드콜","R":"해외","s":{"2025-10":[0.97,114,11765],"2025-11":[1.02,122,11640],"2025-12":[1.03,120,10940],"2026-01":[1,110,11320],"2026-02":[1.03,116,10910],"2026-03":[1.02,112,10770],"2026-04":[1.01,108,10460],"2026-05":[1.01,105,10400],"2026-06":[0.96,100,10145],"2026-07":[0.99,100,9320],"2026-08":[0.99,95,8965],"2026-09":[0.92,83,8305],"2026-10":[0.93,79,8180]}},{"L":"국내 반도체","S":"위클리 고정분배형 커버드콜","R":"국내","s":{"2026-05":[1.56,195,16765],"2026-06":[1.09,175,17600],"2026-07":[1.95,325,11770],"2026-08":[1.69,165,12480],"2026-09":[1.45,185,13990],"2026-10":[1.62,220,11245]}}];
+const TAX = 0.154;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtInt = v => Math.round(v).toLocaleString('ko-KR');
+function won(v){ // v: 만원
+  const s = v < 0 ? '-' : ''; v = Math.abs(v);
+  if (v >= 10000){ const e = Math.floor(v/10000), m = Math.round(v - e*10000);
+    if (m >= 10000) return s + (e+1) + '억원';
+    return s + e + '억' + (m >= 1 ? ' ' + fmtInt(m) + '만원' : '원'); }
+  if (v >= 1) return s + fmtInt(v) + '만원';
+  return s + fmtInt(v*10000) + '원';
+}
+function wonShort(v){ const s=v<0?'-':''; v=Math.abs(v);
+  if (v >= 10000){ const x=v/10000; return s + (x>=100?x.toFixed(0):x.toFixed(x>=10?1:2).replace(/\.?0+$/,'')) + '억'; }
+  return s + fmtInt(v) + '만'; }
+const pct = (v,d=1) => (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d) + '%';
+const sgn = v => v > 0 ? '+' : '';
+const shift = (m,k) => { const [y,mo]=m.split('-').map(Number); const t=y*12+(mo-1)-k; return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`; };
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+
+/* ---------- ETF 유형 분류 규칙 (월간 갱신 시 사용 · 운용사·종목명 비공개) ---------- */
+/* 종목명 → 익명 유형 라벨 (운용사·종목명 비공개) */
+function classifyETF(name){
+  const n = String(name).replace(/^\S+\s+/, ''); // 운용사 브랜드 제거
+  const has = (...ks) => ks.some(k => n.includes(k));
+  const bondMix = has('채권혼합','미국채','혼합','밸런스');
+  let asset, region;
+  if (has('30년국채')) { asset='미국 장기국채'; region='해외'; }
+  else if (has('국제금')) { asset='금'; region='해외'; }
+  else if (has('테슬라','팔란티어','엔비디아','알리바바')) { asset= has('알리바바')?'해외 개별 성장주':'미국 개별 성장주'; region='해외'; }
+  else if (has('차이나','항셍')) { asset='중국 기술주'; region='해외'; }
+  else if (has('반도체')) { asset = has('미국') ? '미국 반도체' : '국내 반도체'; region = has('미국')?'해외':'국내'; }
+  else if (has('나스닥100','테크100','테크TOP10','AI테크','빅테크','AI빅테크','AI밸류체인','미국성장')) { asset='미국 기술·성장주'; region='해외'; }
+  else if (has('S&P500','미국500')) { asset='미국 S&P500'; region='해외'; }
+  else if (has('미국배당','배당다우존스','배당퀄리티','배당증가') && has('미국')) { asset='미국 배당주'; region='해외'; }
+  else if (has('고배당','배당','밸류업')) { asset='국내 고배당·가치주'; region='국내'; }
+  else if (has('코스닥')) { asset='국내 코스닥'; region='국내'; }
+  else if (/(^|[^0-9])200/.test(n)) { asset='국내 코스피200'; region='국내'; }
+  else { asset='기타'; region='기타'; }
+  const freq = has('데일리') ? '데일리' : has('위클리') ? '위클리' : '월간';
+  const style = has('고정') ? '고정분배형' : has('타겟') ? '목표분배형' : has('액티브') ? '액티브' : (has('OTM','ATM') ? '행사가 조정형' : '기본형');
+  const label = `${asset}${bondMix && !asset.includes('국채') ? ' + 채권 혼합' : ''}`;
+  const strat = `${freq} ${style} 커버드콜`;
+  return { asset, region, freq, style, bondMix, label, strat };
+}
+
+
+/* ---------- ETF metrics ---------- */
+let ETF = [], BASE = '';
+function buildMetrics(list){
+  const months=[...new Set(list.flatMap(e=>Object.keys(e.s)))].sort();
+  // 기준월: 절반 이상 종목에 종가가 있는 가장 최근 달
+  let base=months[months.length-1];
+  for(let i=months.length-1;i>=0;i--){ const m=months[i]; const n=list.filter(e=>e.s[m]&&e.s[m][2]!=null).length; if(n>=list.length*0.5){ base=m; break; } }
+  BASE=base;
+  ETF = list.map(e=>{
+    const p=e.s[base]?.[2]; if(!p) return null;
+    const win=Array.from({length:12},(_,k)=>shift(base,k)).filter(m=>e.s[m]&&e.s[m][1]!=null);
+    if(win.length<6) return null;
+    const sum=win.reduce((a,m)=>a+e.s[m][1],0);
+    const yr=sum/win.length*12/p*100;
+    const p0=e.s[shift(base,12)]?.[2];
+    const pc=p0? (p/p0-1)*100 : null;
+    const tr=p0&&win.length>=12? ((p+sum)/p0-1)*100 : null;
+    const amts=win.map(m=>e.s[m][1]);
+    return {L:e.L,S:e.S,R:e.R,T:(typeof e.T==='number'?e.T:null),yr,n:win.length,pc,tr,mn:Math.min(...amts),mx:Math.max(...amts)};
+  }).filter(Boolean);
+}
+
+/* ---------- state ---------- */
+const st = {rate:null, follow:true, cell:{y:5,r:5}, more:false};
+const PRESETS=[4,6,8,10,12,15,18,20,25,30];
+const YEARS=[1,2,3,5,7,10], RETS=[0,3,5,7,10];
+
+function readIn(){
+  const target=Math.max(0,num('target')), invest=Math.max(0,num('invest')), after=$('afterTax').checked;
+  const gross = after ? target/(1-TAX) : target;          // 필요한 세전 월 분배금
+  const req = invest>0 ? gross*12/invest*100 : Infinity;    // 필요 연 분배율 %
+  return {target,invest,after,gross,req};
+}
+function level(r){
+  if(!isFinite(r)) return '';
+  if(r<=5) return '배당성장·일반 고배당 ETF 수준';
+  if(r<=10) return '일반 커버드콜 ETF 수준';
+  if(r<=15) return '고분배 커버드콜 ETF 수준';
+  if(r<=25) return '초고분배 커버드콜 (데일리·위클리) 수준';
+  return '현재 시장에서 드문 분배율';
+}
+function pmt(A,years,ret){ const n=years*12; if(A<=0) return 0; if(ret===0) return A/n; const rm=Math.pow(1+ret/100,1/12)-1; return A*rm/(Math.pow(1+rm,n)-1); }
+
+/* ---------- render ---------- */
+function render(){
+  const I=readIn();
+  $('investHint').textContent = I.invest>0 ? `= ${won(I.invest)}` : '투자금을 입력하세요';
+  document.querySelectorAll('.quick').forEach(q=>{ const v=num(q.dataset.for); q.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.v===v)); });
+
+  // hero
+  const ok=isFinite(I.req)&&I.req>0;
+  $('reqBig').innerHTML = ok ? `${I.req.toFixed(1)}<small>% / 년</small>` : '–';
+  $('reqFormula').textContent = ok ? `월 ${fmtInt(I.gross)}만원 × 12 ÷ ${won(I.invest)} · 한 달 기준 약 ${(I.req/12).toFixed(2)}%` : '목표 분배금과 투자금을 입력하세요';
+  $('reqLvl').textContent = ok ? level(I.req) : '';
+  $('reqLvl').hidden=!ok;
+  $('reqList').innerHTML = ok ? [
+    ['연간 받을 분배금 (세전)', won(I.gross*12)],
+    ['매달 세전 분배금', won(I.gross)],
+    ['매달 세후 분배금', won(I.gross*(1-TAX))],
+  ].map(([k,v])=>`<li><span>${k}</span><b class="num">${v}</b></li>`).join('') : '';
+
+  if(st.follow||st.rate==null) st.rate = ok ? Math.round(I.req*10)/10 : 10;
+  const rate=Math.max(0.5,st.rate);
+
+  // chips
+  const chips=[...PRESETS];
+  if(ok && !chips.some(c=>Math.abs(c-I.req)<0.25)) chips.push(Math.round(I.req*10)/10);
+  chips.sort((a,b)=>a-b);
+  $('rates').innerHTML = chips.map(c=>{
+    const isReq = ok && Math.abs(c-I.req)<0.25;
+    const cls = isReq ? 'req' : (ok && c<I.req ? 'lo' : 'hi');
+    const tip = isReq ? '필요 분배율' : (ok ? (c<I.req ? '더 낮게' : '더 높게') : '');
+    return `<button type="button" class="rate ${cls}" data-r="${c}" aria-pressed="${Math.abs(c-rate)<0.05}"><b>${c%1?c.toFixed(1):c}%</b><small>${tip}</small></button>`;
+  }).join('');
+  if(document.activeElement!==$('rateIn')) $('rateIn').value = rate;
+  $('rateR').value = Math.min(35,Math.max(2,rate));
+
+  // selected-rate results
+  const need = rate>0 ? I.gross*12/(rate/100) : 0;     // 필요한 투자금 (만원)
+  const extra = need - I.invest;
+  const monthNow = I.invest*rate/100/12;               // 지금 투자금으로 받는 세전 월 분배금
+  $('kpis').innerHTML =
+    `<div class="kpi"><span class="l">연 ${rate}%로 지금 투자금에서 받는 돈</span><span class="v num">월 ${wonShort(monthNow)}</span><span class="s num">세후 월 ${wonShort(monthNow*(1-TAX))} · 목표의 ${I.gross>0?Math.round(monthNow/I.gross*100):0}%</span></div>`+
+    `<div class="kpi"><span class="l">목표를 채우는 데 필요한 투자금</span><span class="v num">${wonShort(need)}</span><span class="s num">${won(need)}</span></div>`+
+    (Math.abs(extra)<=0.5
+      ? `<div class="kpi ok"><span class="l">지금 투자금과 딱 맞습니다</span><span class="v num">추가 0원</span><span class="s num">목표 월 ${wonShort(I.gross)} 그대로 받음</span></div>`
+      : extra>0.5
+      ? `<div class="kpi bad"><span class="l">추가로 필요한 투자금</span><span class="v num">+${wonShort(extra)}</span><span class="s num">지금보다 ${Math.round(extra/Math.max(1,I.invest)*100)}% 더</span></div>`
+      : `<div class="kpi ok"><span class="l">지금 투자금으로 충분</span><span class="v num">${wonShort(-extra)} 여유</span><span class="s num">목표보다 월 ${wonShort(monthNow-I.gross)} 더 받음</span></div>`);
+  const lowerNote = ok && rate < I.req-0.05;
+  $('say').innerHTML = !ok ? '목표 분배금과 투자금을 입력하면 결과가 나옵니다.'
+    : extra>0.5
+      ? `연 <b>${rate}%</b>로 월 <b>${fmtInt(I.gross)}만원</b>을 받으려면 <b>${won(need)}</b>이 필요합니다. 지금보다 <b>${won(extra)}</b>을 더 마련해야 합니다.${lowerNote?' 분배율을 낮추는 대신 원금 변동 위험을 줄이는 선택입니다.':''}`
+      : `연 <b>${rate}%</b>면 지금 투자금 ${won(I.invest)}으로 목표를 채웁니다. ${rate>I.req+0.05?'다만 분배율이 높을수록 원금이 줄어들 위험도 커지니 아래 유형별 최근 주가 흐름을 함께 보세요.':''}`;
+
+  renderBars(I,chips,rate);
+  renderSave(I,extra,rate);
+  renderEtfs(rate);
+}
+
+function renderBars(I,chips,rate){
+  const rows=chips.map(c=>({c,need:I.gross*12/(c/100)}));
+  const max=Math.max(I.invest,...rows.map(r=>r.need))*1.04||1;
+  const curX=I.invest/max*100;
+  $('bars').innerHTML = rows.map(r=>{
+    const w=r.need/max*100, over=r.need>I.invest+0.5;
+    const labIn = w>58; // 막대가 길면 막대 끝 안쪽에 라벨
+    return `<button type="button" class="bar ${over?'over':'under'} ${Math.abs(r.c-rate)<0.05?'sel':''}" data-r="${r.c}" aria-label="연 ${r.c}% 필요 투자금 ${won(r.need)}">
+      <span class="r">${r.c%1?r.c.toFixed(1):r.c}%</span>
+      <span class="tr"><span class="fill" style="width:${w.toFixed(2)}%"></span>
+      <span class="lab" style="${labIn?`right:calc(${(100-w).toFixed(2)}% + 6px)`:`left:calc(${w.toFixed(2)}% + 6px)`}">${wonShort(r.need)}${over?` (+${wonShort(r.need-I.invest)})`:''}</span></span></button>`;
+  }).join('') + (I.invest>0?`<div class="cur" style="left:calc(76px + (100% - 80px) * ${(curX/100).toFixed(4)})"><span>지금 ${wonShort(I.invest)}</span></div>`:'');
+}
+
+function renderSave(I,extra,rate){
+  const card=$('saveCard');
+  if(!(extra>0.5)){
+    $('saveDesc').innerHTML = `연 <b>${rate}%</b> 기준으로는 추가로 모을 돈이 없습니다. 위에서 더 낮은 분배율을 골라 보면, 그만큼 더 필요한 투자금을 매달 얼마씩 모으면 되는지 여기서 보여드립니다.`;
+    $('saveTbl').innerHTML=''; $('example').hidden=true; return;
+  }
+  $('example').hidden=false;
+  $('saveDesc').innerHTML = `연 <b>${rate}%</b>로 목표를 채우려면 <b>${won(extra)}</b>이 더 필요합니다. 모으는 기간(행)과 그동안 굴리는 연 수익률(열, 0%는 단순 저축)에 따라 <b>매달 모아야 할 금액</b>입니다. 칸을 누르면 아래에 예시가 나옵니다.`;
+  $('saveTbl').innerHTML = `<thead><tr><th style="text-align:left">기간</th>${RETS.map(r=>`<th>${r}%</th>`).join('')}</tr></thead><tbody>`+
+    YEARS.map(y=>`<tr><th scope="row">${y}년</th>${RETS.map(r=>`<td data-y="${y}" data-ret="${r}" class="${st.cell.y===y&&st.cell.r===r?'sel':''}" tabindex="0">${wonShort(pmt(extra,y,r))}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  const y=st.cell.y, r=st.cell.r, m=pmt(extra,y,r), paid=m*y*12, gain=extra-paid;
+  $('example').innerHTML = `예를 들어 <b>${y}년</b> 동안 연 <b>${r}%</b>로 굴리며 <b>매달 ${won(m)}</b>씩 모으면 ${won(extra)}을 마련해, ${y}년 뒤 연 ${rate}% 분배율로 <b>월 ${fmtInt(I.gross)}만원</b>을 받을 수 있습니다.
+    <div class="row num"><span>총 납입 ${won(paid)}</span><span>운용수익 ${won(Math.max(0,gain))}</span><span>목표 시점 총 투자금 ${won(I.invest+extra)}</span></div>`;
+}
+
+function renderEtfs(rate){
+  if(!ETF.length){ $('bandDesc').textContent='ETF 데이터를 불러오지 못했습니다.'; $('bandSum').innerHTML=''; $('etfs').innerHTML=''; $('bandWarn').hidden=true; $('moreBtn').hidden=true; return; }
+  const [y,mo]=BASE.split('-');
+  $('dataAsOf').textContent = `${y}년 ${+mo}월 분배 기준 · ${ETF.length}종`;
+  let lo=Math.max(0,rate-2), hi=rate+2;
+  let band=ETF.filter(e=>e.yr>=lo&&e.yr<=hi);
+  let widened=false;
+  if(band.length<3){ band=[...ETF].sort((a,b)=>Math.abs(a.yr-rate)-Math.abs(b.yr-rate)).slice(0,6); widened=true; lo=Math.min(...band.map(e=>e.yr)); hi=Math.max(...band.map(e=>e.yr)); }
+  band.sort((a,b)=>Math.abs(a.yr-rate)-Math.abs(b.yr-rate));
+  const withPc=band.filter(e=>e.pc!=null), withTr=band.filter(e=>e.tr!=null);
+  const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const apc=withPc.length?avg(withPc.map(e=>e.pc)):null, atr=withTr.length?avg(withTr.map(e=>e.tr)):null;
+  $('bandDesc').innerHTML = widened
+    ? `연 ${rate}% 근처(±2%p) 종목이 적어 분배율이 가장 가까운 ${band.length}개 유형을 보여드립니다 (연 ${lo.toFixed(1)}~${hi.toFixed(1)}%).`
+    : `최근 12개월 분배 실적이 연 <b>${lo.toFixed(1)}~${hi.toFixed(1)}%</b>인 국내 상장 커버드콜 ETF는 <b>${band.length}개</b>입니다. 선택한 분배율과 가까운 순서입니다.`;
+  $('bandSum').innerHTML =
+    `<div class="kpi"><span class="l">이 구간 평균 분배율</span><span class="v num">연 ${avg(band.map(e=>e.yr)).toFixed(1)}%</span><span class="s">최근 12개월 실적</span></div>`+
+    `<div class="kpi"><span class="l">최근 1년 평균 주가 변동</span><span class="v num ${apc==null?'':apc<0?'dn':'up'}">${apc==null?'–':sgn(apc)+apc.toFixed(1)+'%'}</span><span class="s">분배금 제외, ${withPc.length}개 평균</span></div>`+
+    `<div class="kpi"><span class="l">분배금 포함 1년 총수익</span><span class="v num ${atr==null?'':atr<0?'dn':'up'}">${atr==null?'–':sgn(atr)+atr.toFixed(1)+'%'}</span><span class="s">주가 변동 + 받은 분배금</span></div>`;
+  const shown = st.more ? band : band.slice(0,6);
+  $('etfs').innerHTML = shown.map(e=>{
+    const pc=e.pc==null?'<span title="상장 1년 미만">–</span>':`<span class="${e.pc<0?'dn':'up'}">${sgn(e.pc)}${e.pc.toFixed(1)}%</span>`;
+    const tr=e.tr==null?'–':`<span class="${e.tr<0?'dn':'up'}">${sgn(e.tr)}${e.tr.toFixed(1)}%</span>`;
+    return `<article class="etf"><div class="t"><b>${esc(e.L)}</b><span class="tag">${esc(e.R)}</span></div>
+      <div class="st">${esc(e.S)}</div>
+      <dl><div><dt>연 분배율</dt><dd>${e.yr.toFixed(1)}%</dd></div><div><dt>1년 주가</dt><dd>${pc}</dd></div><div><dt>1년 총수익</dt><dd>${tr}</dd></div></dl>
+      ${e.T!=null?`<span class="tax num">과세 비율 <b>${e.T.toFixed(e.T%1?1:0)}%</b> · 세후 연 ${(e.yr*(1-TAX*e.T/100)).toFixed(1)}%</span>`:''}
+      ${e.n<12?`<span class="note">상장 ${e.n}개월 · 분배율 연환산</span>`:`<span class="note num">월 분배금 범위 ${fmtInt(e.mn)}~${fmtInt(e.mx)}원 (1주당)</span>`}</article>`;
+  }).join('');
+  $('moreBtn').hidden = band.length<=6;
+  $('moreBtn').textContent = st.more ? '6개만 보기' : `${band.length}개 모두 보기`;
+  const warn = apc!=null && apc<-5;
+  $('bandWarn').hidden=false;
+  $('bandWarn').innerHTML = warn
+    ? `<b>원금 흐름 주의</b> · 이 분배율대 유형은 최근 1년 주가가 평균 ${apc.toFixed(1)}% 움직였습니다. 분배금을 받는 동안 투자 원금이 줄어들 수 있으니, 분배율이 낮은 유형이나 성격이 다른 자산과 나눠 담는 방법을 함께 검토하세요.`
+    : `<b>참고</b> · 같은 분배율이라도 기초자산(미국·국내, 주식·채권)과 옵션 방식(데일리·위클리·월간)에 따라 원금 흐름이 크게 다릅니다. 한 유형에 몰기보다 성격이 다른 유형을 나눠 담는 편이 안정적입니다.`;
+}
+
+/* ---------- events ---------- */
+const KEY='baektv-dividend-v1';
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({t:$('target').value,i:$('invest').value,a:$('afterTax').checked})); }catch(_){} }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'null'); if(!o) return; if(o.t!=null) $('target').value=o.t; if(o.i!=null) $('invest').value=o.i; $('afterTax').checked=!!o.a; }catch(_){} }
+
+['target','invest','afterTax'].forEach(id=>$(id).addEventListener('input',()=>{ st.follow=true; render(); save(); }));
+$('afterTax').addEventListener('change',()=>{ st.follow=true; render(); save(); });
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $(q.dataset.for).value=b.dataset.v; st.follow=true; render(); save(); }));
+const pick = r => { st.rate=Math.round(r*10)/10; st.follow=false; st.more=false; render(); };
+$('rates').addEventListener('click',e=>{ const b=e.target.closest('.rate'); if(b) pick(+b.dataset.r); });
+$('bars').addEventListener('click',e=>{ const b=e.target.closest('.bar'); if(b) pick(+b.dataset.r); });
+$('rateIn').addEventListener('input',()=>{ const v=parseFloat($('rateIn').value); if(isFinite(v)&&v>0) pick(Math.min(40,v)); });
+$('rateR').addEventListener('input',()=>pick(+$('rateR').value));
+const cellPick = td => { st.cell={y:+td.dataset.y,r:+td.dataset.ret}; render(); };
+$('saveTbl').addEventListener('click',e=>{ const td=e.target.closest('td[data-y]'); if(td) cellPick(td); });
+$('saveTbl').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const td=e.target.closest('td[data-y]'); if(td){ e.preventDefault(); cellPick(td); } } });
+$('moreBtn').addEventListener('click',()=>{ st.more=!st.more; render(); });
+
+/* ---------- boot ---------- */
+load();
+buildMetrics(SNAP);
+render();
+}
+</script>
+</body>
+</html>
