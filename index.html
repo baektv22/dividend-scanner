@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="빽담화TV 분배금 스캐너 · 국내 커버드콜 ETF 분배율·분배금·주가 전월 대비 변동, 연분배율 랭킹, 월별 분배율 히트맵">
+<meta name="description" content="빽담화TV 분배금 스캐너 · 국내 상장 월배당 ETF(커버드콜·배당주·리츠·채권 등) 분배율·분배금·주가 전월 대비 변동, 연분배율 랭킹, 월별 분배율 히트맵">
 <meta property="og:title" content="빽담화TV 분배금 스캐너">
-<meta property="og:description" content="커버드콜 ETF 분배율·분배금 변동, 연분배율 랭킹, 월별 히트맵">
+<meta property="og:description" content="월배당 ETF 전체 분배율·분배금 변동, 유형별 연분배율 랭킹, 월별 히트맵">
 <meta property="og:type" content="website">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>빽담화TV 분배금 스캐너</title>
@@ -87,6 +87,10 @@ select:focus-visible,input:focus-visible,button:focus-visible,tr:focus-visible{o
 .btn{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px;min-height:36px}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
 .spacer{flex:1}
+.frow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start}
+.flab{font-size:12px;font-weight:600;color:var(--ink-3);padding-top:6px}
+@media (max-width:520px){.frow{grid-template-columns:1fr;gap:4px}.flab{padding-top:0}}
+.tg{display:inline-block;font-size:10.5px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px;white-space:nowrap}
 
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:820px){.summary{grid-template-columns:1fr}}
@@ -217,9 +221,9 @@ footer p{margin:0 0 4px}
   </nav>
   <header>
     <div class="brand">
-      <span class="eyebrow">빽담화TV · 커버드콜 ETF</span>
+      <span class="eyebrow">빽담화TV · 월배당 ETF</span>
       <h1>분배금 스캐너</h1>
-      <p class="sub">국내 상장 커버드콜 ETF <span id="nAll" class="num"></span>종의 분배율·분배금·주가를 지급기준월끼리 비교합니다. 종목을 누르면 월별 추이가 열립니다.</p>
+      <p class="sub">국내 상장 월배당 ETF <span id="nAll" class="num"></span>종의 분배율·분배금·주가를 지급기준월끼리 비교합니다. 유형·지역·운용사로 좁혀 보고, 종목을 누르면 월별 추이가 열립니다.</p>
     </div>
     <span class="asof num" id="asof"></span>
   </header>
@@ -235,10 +239,12 @@ footer p{margin:0 0 4px}
           <option value="12">1년 전 (전년 동월)</option>
         </select>
       </div>
-      <div class="field searchbox"><label for="q">종목 검색</label><input type="search" id="q" placeholder="종목명 또는 코드 (예: 나스닥, 490600)" autocomplete="off"></div>
+      <div class="field searchbox"><label for="q">종목 검색</label><input type="search" id="q" placeholder="종목명 또는 코드 (예: 리츠, 나스닥, 490600)" autocomplete="off"></div>
       <div class="field"><label>&nbsp;</label><button class="btn" id="copyBtn" type="button">표 복사 (엑셀 붙여넣기용)</button></div>
     </div>
-    <div class="row"><div class="chips" id="chips" role="group" aria-label="운용사"></div></div>
+    <div class="frow"><span class="flab">유형</span><div class="chips" id="typeChips" role="group" aria-label="유형"></div></div>
+    <div class="frow"><span class="flab">지역</span><div class="chips" id="regChips" role="group" aria-label="지역"></div></div>
+    <div class="frow"><span class="flab">운용사</span><div class="chips" id="chips" role="group" aria-label="운용사"></div></div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="화면">
@@ -282,6 +288,7 @@ footer p{margin:0 0 4px}
 
   <footer>
     <p>자료: 각 운용사 분배금 공지 기준 월별 지급기준일 데이터(분배율·분배금액·종가)를 빽담화TV가 정리. 분배율은 공지된 수치를 그대로 사용했습니다.</p>
+    <p>유형·지역은 종목명 키워드로 빽담화TV가 나눈 참고 분류입니다(커버드콜·배당주·리츠·부동산·채권·금리·파킹·주식+채권 혼합·시장지수·자산배분·테마·업종). 채권 혼합 상품의 지역은 주식 부분 기준입니다.</p>
     <p>비교는 달력 기준으로 같은 지급기준월끼리 합니다. 두 달 모두 값이 있는 종목만 집계하며, 신규 상장 종목은 비교 가능한 달부터 포함됩니다.</p>
     <p>이 자료는 정보 제공 목적이며 특정 종목의 매수·매도 권유가 아닙니다. 과거 분배금은 미래 분배금을 보장하지 않으며, 투자 결정과 그 결과의 책임은 투자자 본인에게 있습니다.</p>
   </footer>
@@ -299,7 +306,7 @@ const METRICS = [
   {key:'price',i:2, name:'주가', unit:'원', note:'지급기준일 종가'}
 ];
 let months = [];
-const st = {base:'', k:1, brand:'전체', q:''};
+const st = {base:'', k:1, brand:'전체', type:'전체', reg:'전체', q:''};
 try{ const s = JSON.parse(localStorage.getItem('dscan')||'{}'); if(s.k) st.k=s.k; }catch(_){}
 
 const $ = id => document.getElementById(id);
@@ -326,16 +333,30 @@ function initControls(){
   sb.onchange = ()=>{ st.base=sb.value; render(); };
   $('selCmp').onchange = e=>{ st.k=+e.target.value; try{localStorage.setItem('dscan',JSON.stringify({k:st.k}))}catch(_){}; render(); };
   $('q').oninput = e=>{ st.q=e.target.value.trim().toLowerCase(); render(); };
-  const brands = ['전체', ...[...new Set(D.map(e=>e.b))]];
-  const cnt = b => b==='전체'?D.length:D.filter(e=>e.b===b).length;
-  $('chips').innerHTML = brands.map(b=>`<button type="button" class="chip" data-b="${esc(b)}" aria-pressed="${b===st.brand}">${esc(b)} <small class="num">${cnt(b)}</small></button>`).join('');
-  $('chips').onclick = e=>{ const t=e.target.closest('.chip'); if(!t) return; st.brand=t.dataset.b; [...$('chips').children].forEach(c=>c.setAttribute('aria-pressed', c===t)); render(); };
+  [['typeChips','type'],['regChips','reg'],['chips','brand']].forEach(([id,key])=>{
+    $(id).onclick = e=>{ const t=e.target.closest('.chip'); if(!t) return; st[key]=t.dataset.v; renderChips(); render(); };
+  });
+  renderChips();
   $('copyBtn').onclick = copyTable;
+}
+
+/* ---------- filter chips (유형 · 지역 · 운용사) ---------- */
+const TYPE_ORDER=['커버드콜','배당주','리츠·부동산','주식+채권 혼합','채권','금리·파킹','시장지수','자산배분','테마·업종'];
+const REG_ORDER=['국내','미국','중국','일본','혼합·기타'];
+function matchOthers(e,skip){ return (skip==='type'||st.type==='전체'||e.t===st.type) && (skip==='reg'||st.reg==='전체'||e.r===st.reg) && (skip==='brand'||st.brand==='전체'||e.b===st.brand); }
+function renderChips(){
+  const dims=[['typeChips','type',TYPE_ORDER],['regChips','reg',REG_ORDER],['chips','brand',[...new Set(D.map(e=>e.b))]]];
+  dims.forEach(([id,key,order])=>{
+    const base=D.filter(e=>matchOthers(e,key));
+    const vals=['전체',...order.filter(v=>D.some(e=>e[key==='type'?'t':key==='reg'?'r':'b']===v))];
+    $(id).innerHTML=vals.map(v=>{ const n=v==='전체'?base.length:base.filter(e=>e[key==='type'?'t':key==='reg'?'r':'b']===v).length;
+      return `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${st[key]===v}"${n===0&&st[key]!==v?' disabled style="opacity:.45"':''}>${esc(v)} <small class="num">${n}</small></button>`; }).join('');
+  });
 }
 
 /* ---------- compute ---------- */
 function filtered(){
-  return D.filter(e => (st.brand==='전체'||e.b===st.brand) && (!st.q || e.n.toLowerCase().includes(st.q) || e.c.toLowerCase().includes(st.q)));
+  return D.filter(e => matchOthers(e,null) && (!st.q || e.n.toLowerCase().includes(st.q) || e.c.toLowerCase().includes(st.q)));
 }
 function compute(list){
   const cmp = shift(st.base, st.k);
@@ -384,7 +405,7 @@ function render(){
         <div class="panel-h"><h4><span class="tri ${dir==='up'?'up':'dn'}">${dir==='up'?'▲':'▼'}</span>${m.name} ${label} 종목</h4><span class="pill num">${arr.length}종목</span></div>
         <div class="scroll">${arr.length? `<table><thead><tr><th>#</th><th>종목</th><th class="num">${cmp}</th><th class="num">${st.base}</th><th>변동</th></tr></thead><tbody>
           ${arr.map((x,i)=>`<tr tabindex="0" data-c="${esc(x.e.c)}"><td class="rk num">${i+1}</td>
-            <td class="nm"><b>${esc(x.e.n)}</b><span class="cd">${esc(x.e.c)}</span></td>
+            <td class="nm"><b>${esc(x.e.n)}</b><span class="cd">${esc(x.e.c)}</span>${st.type==='전체'?`<span class="tg">${esc(x.e.t)}</span>`:''}</td>
             <td class="prev num">${fmtVal(m,x.a)}</td><td class="cur num">${fmtVal(m,x.b)}</td>
             <td class="chg num ${cls(x.d)}"><span class="mag"><i style="width:${Math.abs(m.key==='rate'?x.d:x.p)/maxAbs*100}%;background:var(--${x.d>0?'up':'down'})"></i></span>${fmtChg(m,x)}</td></tr>`).join('')}
           </tbody></table>` : `<div class="empty">조건에 맞는 ${label} 종목이 없습니다.</div>`}</div>
@@ -428,7 +449,7 @@ function openDetail(code){
   </svg>`;
   const rows = Object.keys(e.s).filter(m=>m<=st.base).sort().reverse();
   $('sheet').innerHTML = `
-    <div class="sheet-h"><div><h3 id="dTitle">${esc(e.n)}</h3><div class="meta num">${esc(e.c)} · ${esc(e.b)} · ${rows.length}개월 분배 이력</div></div><button class="x" type="button" id="xBtn" aria-label="닫기">×</button></div>
+    <div class="sheet-h"><div><h3 id="dTitle">${esc(e.n)}</h3><div class="meta num">${esc(e.c)} · ${esc(e.b)} · ${esc(e.t)} · ${esc(e.r)} · ${rows.length}개월 분배 이력</div></div><button class="x" type="button" id="xBtn" aria-label="닫기">×</button></div>
     <div class="kpis">${METRICS.map(kpi).join('')}</div>
     <div><div class="chart-t"><span style="--c:var(--accent)">기준월 ${st.base}</span><span style="--c:var(--ink-3)">비교월 ${cmp}</span><span style="--c:var(--line-2)">그 외</span><span style="margin-left:auto">최근 13개월 분배금 (원)</span></div>
     <div class="chart">${svg}</div></div>
@@ -453,12 +474,12 @@ $('sections').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-c
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2200); }
 function copyTable(){
   const cmp=shift(st.base,st.k);
-  const head=['코드','종목',`분배율 ${cmp}`,`분배율 ${st.base}`,'분배율 변동(%p)',`분배금 ${cmp}`,`분배금 ${st.base}`,'분배금 변동(%)',`종가 ${cmp}`,`종가 ${st.base}`,'종가 변동(%)'];
+  const head=['코드','종목','유형','지역',`분배율 ${cmp}`,`분배율 ${st.base}`,'분배율 변동(%p)',`분배금 ${cmp}`,`분배금 ${st.base}`,'분배금 변동(%)',`종가 ${cmp}`,`종가 ${st.base}`,'종가 변동(%)'];
   const lines=[head.join('\t')];
   filtered().forEach(e=>{
     const a=e.s[cmp]||[], b=e.s[st.base]||[];
     const pc=(x,y)=> x!=null&&y!=null&&x? ((y-x)/x*100).toFixed(2):'';
-    lines.push([e.c,e.n,a[0]??'',b[0]??'', a[0]!=null&&b[0]!=null? r2(b[0]-a[0]).toFixed(2):'', a[1]??'',b[1]??'',pc(a[1],b[1]), a[2]??'',b[2]??'',pc(a[2],b[2])].join('\t'));
+    lines.push([e.c,e.n,e.t,e.r,a[0]??'',b[0]??'', a[0]!=null&&b[0]!=null? r2(b[0]-a[0]).toFixed(2):'', a[1]??'',b[1]??'',pc(a[1],b[1]), a[2]??'',b[2]??'',pc(a[2],b[2])].join('\t'));
   });
   const text=lines.join('\n');
   const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy')}catch(_){}; ta.remove(); toast(ok?`${lines.length-1}종목을 복사했습니다. 엑셀에 붙여넣으세요.`:'복사하지 못했습니다. 브라우저 권한을 확인해 주세요.'); };
@@ -541,6 +562,41 @@ render = function(){
 };
 
 
+/* ---------- 유형·지역 분류 ---------- */
+/* 월배당 ETF 유형·지역 분류 (종목명 키워드 기준) */
+function classifyMonthly(fullName){
+  const n = String(fullName).replace(/^\S+\s+/, '');          // 운용사 제거
+  const has = (...ks) => ks.some(k => n.includes(k));
+  let type;
+  if (has('커버드콜','월간목표헤지')) type = '커버드콜';
+  else if (has('리츠','부동산','리얼티')) type = '리츠·부동산';
+  else if (has('CD금리','CD1년','KOFR','SOFR','머니마켓','단기채권','초단기','단기변동금리')) type = '금리·파킹';
+  else if (has('채권혼합','국채혼합','미국채혼합','TRF','혼합50')) type = '주식+채권 혼합';
+  else if (has('멀티에셋','TIF','글로벌인컴')) type = '자산배분';
+  else if (has('채','하이일드')) type = '채권';
+  else if (has('배당','밸류업','주주환원','자사주','캐시카우','은행','금융','증권')) type = '배당주';
+  else if (/(^|[^0-9])200($|[^0-9])/.test(n) || has('S&P500','미국500','다우존스30','나스닥100')) type = '시장지수';
+  else type = '테마·업종';
+
+  let region;
+  if (type === '채권' || type === '금리·파킹') {
+    region = has('미국','SOFR','달러') && !has('아시아') ? '미국' : has('아시아') ? '해외 기타' : '국내';
+  } else {
+    // 주식 부분 기준: '미국채/미국30년국채 혼합' 같은 채권 꼬리는 지역 판단에서 제외
+    // 종목 뒤에 붙은 미국채 혼합 부분만 제거 (예: 엔비디아미국채커버드콜, 200미국채혼합50). 맨 앞이 미국채인 채권 커버드콜은 그대로 둔다
+    const eq = n.replace(/(.)미국(10년|30년)?국?채(혼합(50)?|커버드콜|타겟)/g, '$1');
+    const us = /미국|S&P|나스닥|테슬라|엔비디아|팔란티어|알파벳|iShares/.test(eq);
+    const kr = /코리아|한국|Korea|200|코스닥|코스피|삼성전자|SK하이닉스|현대차|K반도체|K리츠|K고배당|국고채|^고배당|^은행|^반도체|^AI반도체|금융지주|증권|^배당|^자사주|^주주환원|^금융/.test(eq);
+    if (has('일본')) region = '일본';
+    else if (has('차이나','항셍','알리바바')) region = '중국';
+    else if (has('싱가포르','대만','아시아','글로벌','국제금')) region = '해외 기타';
+    else if (us && kr) region = '국내+미국';
+    else if (us) region = '미국';
+    else region = '국내';
+  }
+  return { type, region };
+}
+
 /* ---------- data.xlsx loader ---------- */
 function normMonth(v){
   if(v==null||v==='') return null;
@@ -566,9 +622,11 @@ function parseWB(wb){
   h.forEach((x,i)=>{
     if(i===0||x==null||!String(x).trim()) return;
     const m=String(x).trim().match(/^(\S+)\s+(.+)$/); if(!m) return;
-    const idx=[i,i+1,i+2], map=[null,null,null];
-    idx.forEach(j=>{ const l=String(lab[j]||''); if(l.includes('분배율')) map[0]=j; else if(l.includes('분배금')) map[1]=j; else if(l.includes('종가')||l.includes('주가')) map[2]=j; });
-    map.forEach((v,k)=>{ if(v==null) map[k]=idx[k]; });
+    // 종목 한 칸 묶음: 다음 종목 이름 칸 전까지 (3칸 또는 과세표준액 포함 4칸)
+    let end=i+1; while(end<h.length && end<i+6 && (h[end]==null||!String(h[end]).trim())) end++;
+    const map=[null,null,null];
+    for(let j=i;j<end;j++){ const l=String(lab[j]||''); if(l.includes('분배율')) map[0]=j; else if(l.includes('과세')) continue; else if(l.includes('분배금')) map[1]=j; else if(l.includes('종가')||l.includes('주가')) map[2]=j; }
+    if(map[0]==null) map[0]=i; if(map[1]==null) map[1]=i+1; if(map[2]==null) map[2]=Math.min(end-1,i+2);
     const s={};
     rows.slice(2).forEach(r=>{
       const mo=normMonth(r[0]); if(!mo) return;
@@ -591,7 +649,7 @@ async function boot(){
     $('sections').innerHTML=`<div class="empty">데이터를 불러오지 못했습니다. ${esc(err.message)}<br>저장소에 index.html과 같은 위치에 data.xlsx가 있는지 확인하세요.</div>`;
     return;
   }
-  D.forEach(e=>{ e.b = e.n.split(' ')[0]; });
+  D.forEach(e=>{ e.b = e.n.split(' ')[0]; const c=classifyMonthly(e.n); e.t=c.type; e.r=(c.region==='국내'||c.region==='미국'||c.region==='중국'||c.region==='일본')?c.region:'혼합·기타'; });
   months=[...new Set(D.flatMap(e=>Object.keys(e.s)))].sort();
   st.base=months[months.length-1];
   initControls(); setView(st.view);
